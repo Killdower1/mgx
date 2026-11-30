@@ -20,6 +20,7 @@ from pages.control_tower import create_page as create_control_tower_page
 from pages.lead_kemitraan import create_page as create_lk_classic_page
 from pages.lead_kemitraan_control import create_page as create_lk_page
 from pages.lead_partnership import create_page as create_lp_page, create_monthly_page as create_lp_monthly_page
+from pages.lead_refund_report import create_page as create_lead_refund_report_page
 from pages.ranking import create_page as create_ranking_page
 from pages.ranking_v2 import create_page as create_ranking_v2_page
 from pages.conversion import create_page as create_conversion_page
@@ -185,6 +186,7 @@ ALL_NAV_ITEMS = [
     ("📋 Lead Partnership", "/lead-partnership"),
     ("📈 Pencapaian Bulanan", "/lead-partnership-monthly"),
     ("👥 Lead Kemitraan", "/lead-kemitraan"),
+    ("📑 Laporan Lead & Refund", "/laporan-lead-refund"),
     ("📅 Perbandingan", "/comparison"),
     ("🗃️ CRUD Outlet", "/crud"),
     ("⚙️ Admin", "/admin"),
@@ -528,6 +530,20 @@ def lead_partnership_monthly():
     build_nav("/lead-partnership-monthly")
     container = ui.column().classes("w-full p-6")
     create_lp_monthly_page(container)
+
+
+@ui.page("/laporan-lead-refund")
+def laporan_lead_refund():
+    redirect = _auth_guard()
+    if redirect:
+        return redirect
+    role = get_current_role()
+    if role not in ("admin", "manager", "staff") or not auth_service.has_permission(role, "/laporan-lead-refund"):
+        return RedirectResponse(url="/")
+    ui.dark_mode().enable()
+    ui.add_head_html(PAGE_STYLES)
+    build_nav("/laporan-lead-refund")
+    create_lead_refund_report_page(ui.column().classes("w-full p-3 sm:p-6"))
 
 
 @ui.page("/comparison")

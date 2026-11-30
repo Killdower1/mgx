@@ -25,7 +25,7 @@ ERPNEXT_CONFIG_PATH = CONFIG_DIR / "erpnext_config.json"
 # ── All known NAV routes ──
 ALL_ROUTES = [
     "/", "/pending", "/trend", "/ai-decision", "/ai-hq", "/conversion", "/ranking",
-    "/kemitraan", "/lead-partnership", "/lead-kemitraan",
+    "/kemitraan", "/lead-partnership", "/lead-kemitraan", "/laporan-lead-refund",
     "/comparison", "/crud", "/admin", "/upload", "/master-data",
     "/revenue-sharing", "/creative-team", "/problem-booth", "/daily", "/m/sales",
 ]
@@ -35,9 +35,9 @@ DEFAULT_ROLES = {
     "admin": ALL_ROUTES,
     "guest": ["/pending"],
     "manager": ["/", "/m/sales", "/problem-booth", "/ai-hq", "/trend", "/conversion", "/ranking", "/kemitraan",
-                "/lead-partnership", "/lead-kemitraan", "/comparison", "/master-data", "/daily"],
+                "/lead-partnership", "/lead-kemitraan", "/laporan-lead-refund", "/comparison", "/master-data", "/daily"],
     "creative": ["/creative-team", "/"],
-    "staff": ["/", "/m/sales", "/problem-booth", "/ranking", "/kemitraan", "/lead-partnership", "/lead-kemitraan", "/master-data", "/daily"],
+    "staff": ["/", "/m/sales", "/problem-booth", "/ranking", "/kemitraan", "/lead-partnership", "/lead-kemitraan", "/laporan-lead-refund", "/master-data", "/daily"],
     "viewer": ["/", "/m/sales"],
 }
 
@@ -301,11 +301,17 @@ def save_roles(roles: List[dict]) -> None:
 
 
 def get_role_permissions(role_name: str) -> List[str]:
-    """Get permitted routes for a role."""
+    """Get permitted routes for a role, preserving mandatory report access."""
+    permissions = None
     for r in load_roles():
         if r.get("name") == role_name:
-            return r.get("permissions", [])
-    return DEFAULT_ROLES.get(role_name, [])
+            permissions = list(r.get("permissions", []))
+            break
+    if permissions is None:
+        permissions = list(DEFAULT_ROLES.get(role_name, []))
+    if role_name in ("manager", "staff") and "/laporan-lead-refund" not in permissions:
+        permissions.append("/laporan-lead-refund")
+    return permissions
 
 
 def has_permission(role_name: str, route: str) -> bool:
